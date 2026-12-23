@@ -1,0 +1,6 @@
+*.html
+!site/*.html
+*_files/
+.quarto/
+_site/
+__pycache__/

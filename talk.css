@@ -1,0 +1,25 @@
+
+@font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Regular.ttf); font-weight: 400; font-style: normal; }
+@font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Bold.ttf); font-weight: 700; font-style: normal; }
+@font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Italic.ttf); font-weight: 400; font-style: italic; }
+@font-face { font-family: Carlito; src: url(assets/fonts/Carlito-BoldItalic.ttf); font-weight: 700; font-style: italic; }
+.reveal { font-family: Calibri, Carlito, sans-serif; }
+.reveal .slides { text-align: left; }
+.reveal .slides section.pp-slide { padding: 0 !important; width: 1280px; height: 720px; }
+.reveal .slides section.pp-slide > h2 { display: none; }
+.pp { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden;
+      font-size: 24px; line-height: 1.2; color: #000; background: #fff; }
+.reveal .pp img, .reveal .pp video { margin: 0; max-width: none; max-height: none; border: 0; box-shadow: none; }
+.pp .ly { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+.pp .fw { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+.pp .fw > * { pointer-events: auto; }
+.pp .pi, .pp .pv { position: absolute; display: block; object-fit: fill; }
+.pp .cropbox { overflow: hidden; }
+.pp .cropbox > img, .pp .cropbox > video { object-fit: fill; }
+.pp .pv video { cursor: pointer; }
+.pp .tx { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; overflow: visible;
+          white-space: pre-wrap; word-wrap: break-word; }
+.reveal .pp .tx p { margin: 0; padding: 0; white-space: inherit; }
+.pp .tx .bu { display: inline-block; text-indent: 0; }
+.pp .tx a { color: inherit; text-decoration: none; }
+.reveal .slide-number { font-size: 12px; background: transparent; color: #888; }

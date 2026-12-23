@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI-Driven k-space Sampling · ISMRM 2026</title>
+<meta name="description" content="Invited talk at the ISMRM & ISMRT 2026 Annual Meeting (Cape Town) by Chaithya G R: an overview of data-driven Cartesian masks, non-Cartesian trajectories (SPARKLING) and learned k-space trajectories.">
+<style>
+  :root { --red: #E50019; --ink: #262626; --muted: #6b6b6b; --line: #e3e3e3; --bg: #ffffff; --card: #fafafa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #ececec; --muted: #a8a8a8; --line: #3a3a3a; --bg: #161616; --card: #1f1f1f; --red: #ff4d5e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 16px 64px; }
+  header { border-left: 5px solid var(--red); padding-left: 18px; margin-bottom: 28px; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; font-weight: 600; }
+  header p { margin: 0; color: var(--muted); }
+  .deck { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 10px;
+          overflow: hidden; background: var(--card); transition: border-color .15s; }
+  .deck:hover, .deck:focus-visible { border-color: var(--red); outline: none; }
+  .deck img { display: block; width: 100%; height: auto; background: #fff; }
+  .deck span { display: block; padding: 12px 16px; font-weight: 600; }
+  .deck span::after { content: " →"; color: var(--red); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 28px; }
+  .btn { text-decoration: none; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: .95rem; }
+  .btn:hover, .btn:focus-visible { border-color: var(--red); outline: none; }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  h2 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: .06em; color: var(--red); margin: 30px 0 10px; font-weight: 600; }
+  ol { padding-left: 1.2em; } li { margin: 4px 0; }
+  footer { margin-top: 40px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AI-Driven k-space Sampling</h1>
+    <p>Chaithya G R · NeuroSpin, CEA Paris-Saclay · MIND, Inria<br>ISMRM &amp; ISMRT 2026 Annual Meeting · Cape Town, South Africa · May 2026</p>
+  </header>
+
+  <a class="deck" href="slides.html"><img src="assets/preview.webp" alt="SPARKLING overview slide"><span>View the slides</span></a>
+
+  <div class="actions">
+    <a class="btn primary" href="slides.html">Slides (web)</a>
+    <a class="btn" href="downloads/CGR2026_04_02__ISMRM26_AI_drivenkspaceSampling.pdf" download>Download PDF</a>
+    <a class="btn" href="downloads/CGR2026_04_02__ISMRM26_AI_drivenkspaceSampling.pptx" download>Download PPTX</a>
+  </div>
+
+  <h2>Outline</h2>
+  <ol>
+    <li><strong>Learning a Cartesian sampling mask</strong> — data-driven masks, joint learning of sampling and reconstruction, scan-adaptive undersampling.</li>
+    <li><strong>Off-the-grid undersampling</strong> — the non-Cartesian paradigm, gradient hardware constraints, SPARKLING.</li>
+    <li><strong>Learning of trajectories</strong> — a generic model, PILOT, BJORK, SNOPY and why the projection step matters.</li>
+  </ol>
+
+  <footer>Press <kbd>S</kbd> in the slides for speaker notes, <kbd>F</kbd> for full screen. Built with Quarto and the CEA reveal.js theme.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960.009449" height="540" viewBox="0 0 960.009449 540">
+<defs>
+<clipPath id="clip-0">
+<path clip-rule="nonzero" d="M 0 0.28125 L 958.992188 0.28125 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.28125 "/>
+</clipPath>
+<clipPath id="clip-1">
+<path clip-rule="nonzero" d="M 23 194 L 265 194 L 265 539.695312 L 23 539.695312 Z M 23 194 "/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip-0)">
+</g>
+<path fill-rule="evenodd" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 261.792969 538.902344 L 25.144531 538.902344 L 25.144531 195.410156 L 261.792969 195.410156 L 261.792969 252.667969 L 263.746094 264.421875 L 261.792969 338.554688 Z M 261.792969 538.902344 "/>
+<g clip-path="url(#clip-1)">
+<path fill="none" stroke-width="2.29602" stroke-linecap="butt" stroke-linejoin="round" stroke="rgb(20.391846%, 39.607239%, 64.312744%)" stroke-opacity="1" stroke-miterlimit="10" d="M 262.06309 0.820199 L 25.170476 0.820199 L 25.170476 344.666807 L 262.06309 344.666807 L 262.06309 287.349915 L 264.018231 275.583881 L 262.06309 201.374577 Z M 262.06309 0.820199 " transform="matrix(0.998969, 0, 0, -0.998969, 0, 539.721697)"/>
+</g>
+</svg>

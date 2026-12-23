@@ -1,0 +1,58 @@
+name: Publish talk
+
+# Renders the talk, password-protects the pages (staticrypt) and deploys to GitHub Pages.
+# The password is the repository secret DECK_PASSWORD (Settings → Secrets and variables → Actions).
+#
+# Runs on every push to main, and on demand. After changing DECK_PASSWORD, re-run it:
+#   Actions → Publish talk → Run workflow,  or
+#   gh workflow run publish.yml --repo chaithyagr/ismrm26-ai-kspace-sampling
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the password secret is set
+        env:
+          DECK_PASSWORD: ${{ secrets.DECK_PASSWORD }}
+        run: |
+          if [ -z "$DECK_PASSWORD" ]; then
+            echo "::error::Repository secret DECK_PASSWORD is not set (Settings → Secrets and variables → Actions)."
+            exit 1
+          fi
+      - name: Render and encrypt
+        env:
+          DECK_PASSWORD: ${{ secrets.DECK_PASSWORD }}
+        run: bash scripts/build_site.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

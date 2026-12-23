@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960.009449" height="540" viewBox="0 0 960.009449 540">
+<defs>
+<filter id="filter-remove-color" x="0%" y="0%" width="100%" height="100%">
+<feColorMatrix color-interpolation-filters="sRGB" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" />
+</filter>
+<filter id="filter-remove-color-and-invert-alpha" x="0%" y="0%" width="100%" height="100%">
+<feColorMatrix color-interpolation-filters="sRGB" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1 1"/>
+</filter>
+<filter id="filter-0" x="0%" y="0%" width="100%" height="100%">
+<feImage xlink:href="#compositing-group-1" result="source" x="0" y="0" width="1382.413606" height="777.6"/>
+<feImage xlink:href="#compositing-group-2" result="destination" x="0" y="0" width="1382.413606" height="777.6"/>
+<feComposite in="source" in2="destination" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" color-interpolation-filters="sRGB"/>
+</filter>
+<clipPath id="clip-0">
+<path clip-rule="nonzero" d="M 0 0.28125 L 958.992188 0.28125 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.28125 "/>
+</clipPath>
+<mask id="mask-0">
+<g filter="url(#filter-remove-color)">
+<rect x="-96.000945" y="-54" width="1152.011339" height="648" fill="rgb(0%, 0%, 0%)" fill-opacity="0.71"/>
+</g>
+</mask>
+<g id="compositing-group-0" transform="translate(706.202079, 526.8)">
+<rect x="-706.202079" y="-526.8" width="1382.413606" height="777.6" fill="rgb(0%, 0%, 0%)" fill-opacity="0"/>
+<clipPath id="clip-1">
+<path clip-rule="nonzero" d="M 0.382812 0.867188 L 148.90625 0.867188 L 148.90625 113.089844 L 0.382812 113.089844 Z M 0.382812 0.867188 "/>
+</clipPath>
+<g clip-path="url(#clip-1)">
+<path fill-rule="evenodd" fill="rgb(100%, 100%, 100%)" fill-opacity="1" d="M 116.425781 28.617188 L 139.644531 23.070312 L 148.878906 33.96875 L 131.492188 46.429688 C 134.238281 53.339844 134.238281 60.589844 131.492188 67.496094 L 148.878906 79.957031 L 139.644531 90.859375 L 116.425781 85.308594 C 109.035156 90.378906 99.832031 94.003906 89.695312 95.84375 L 84.117188 113.0625 L 65.144531 113.0625 L 59.566406 95.84375 C 49.425781 94.003906 40.222656 90.378906 32.832031 85.308594 L 9.613281 90.859375 L 0.382812 79.957031 L 17.769531 67.496094 C 15.023438 60.589844 15.023438 53.339844 17.769531 46.429688 L 0.382812 33.96875 L 9.613281 23.070312 L 32.832031 28.617188 C 40.222656 23.550781 49.425781 19.925781 59.566406 18.085938 L 65.144531 0.867188 L 84.117188 0.867188 L 89.695312 18.085938 C 99.832031 19.925781 109.035156 23.550781 116.425781 28.617188 Z M 116.425781 28.617188 "/>
+</g>
+</g>
+<mask id="mask-1">
+<use xlink:href="#compositing-group-0"/>
+</mask>
+<mask id="mask-2">
+<use xlink:href="#compositing-group-0" filter="url(#filter-remove-color-and-invert-alpha)"/>
+</mask>
+<g id="compositing-group-1" mask="url(#mask-1)">
+<g transform="translate(706.202079, 526.8)">
+<rect x="-706.202079" y="-526.8" width="1382.413606" height="777.6" fill="rgb(85.488892%, 90.979004%, 98.822021%)" fill-opacity="1"/>
+</g>
+</g>
+<g id="compositing-group-2" mask="url(#mask-2)">
+<g transform="translate(706.202079, 526.8)">
+</g>
+</g>
+<clipPath id="clip-2">
+<rect x="0" y="0" width="149" height="114"/>
+</clipPath>
+<g id="source-6" clip-path="url(#clip-2)">
+<g filter="url(#filter-0)" transform="translate(-706.202079, -526.8)">
+<rect x="0" y="0" width="1382.413606" height="777.6" fill="rgb(0%, 0%, 0%)" fill-opacity="1"/>
+</g>
+</g>
+</defs>
+<g clip-path="url(#clip-0)">
+</g>
+<g mask="url(#mask-0)">
+<use xlink:href="#source-6" transform="matrix(1, 0, 0, 1, 495, 408)"/>
+</g>
+<path fill="none" stroke-width="2.49444" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(0%, 40.783691%, 55.293274%)" stroke-opacity="1" stroke-miterlimit="3.863703" d="M 612.056659 103.210895 L 635.299366 108.763493 L 644.54327 97.85381 L 627.138611 85.380015 C 629.887538 78.462729 629.887538 71.205248 627.138611 64.291873 L 644.54327 51.818078 L 635.299366 40.904485 L 612.056659 46.460993 C 604.658408 41.385449 595.445787 37.756709 585.298609 35.914967 L 579.714729 18.67845 L 560.722496 18.67845 L 555.138616 35.914967 C 544.987527 37.756709 535.774906 41.385449 528.376656 46.460993 L 505.133948 40.904485 L 495.893955 51.818078 L 513.298614 64.291873 C 510.549687 71.205248 510.549687 78.462729 513.298614 85.380015 L 495.893955 97.85381 L 505.133948 108.763493 L 528.376656 103.210895 C 535.774906 108.282528 544.987527 111.911269 555.138616 113.753011 L 560.722496 130.989527 L 579.714729 130.989527 L 585.298609 113.753011 C 595.445787 111.911269 604.658408 108.282528 612.056659 103.210895 Z M 612.056659 103.210895 " transform="matrix(0.998969, 0, 0, -0.998969, 0, 539.721697)"/>
+</svg>
