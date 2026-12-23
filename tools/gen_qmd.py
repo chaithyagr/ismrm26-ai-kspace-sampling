@@ -57,6 +57,10 @@ def elem_html(e):
              'style="%s" onclick="this.paused?this.play():this.pause()"></video></div>') % (
             box_style(e['box'], shape_extra(e)), e['src'], poster, inner)
         return frag(h, e['timing'])
+    if k == 'conn':
+        return frag(e['html'], e['timing']) if e['html'] else ''
+    if k == 'hl':
+        return frag('<div class="hl"%s style="%s"></div>' % (' data-snap="1"' if e.get('snap') else '', box_style(e['box'], e['simple'])), e['timing'])
     if k == 'text':
         t = e['html']
         paras = []
@@ -89,6 +93,23 @@ FIT_JS = r'''
       if (w > 0 && sw > w * 1.02) {
         var r = w / sw;
         maths.forEach(function (m) { m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * r) + 'px'; });
+      }
+    });
+    // highlight shapes drawn over an equation: centre them on the symbol beneath
+    // (the web equation font places symbols slightly differently from PowerPoint)
+    var sr = slide.getBoundingClientRect(), sc = sr.width / 1280;
+    slide.querySelectorAll('.pp .hl[data-snap]').forEach(function (h) {
+      var hb = h.getBoundingClientRect(), hx = hb.left + hb.width / 2, hy = hb.top + hb.height / 2, best = null, bd = 1e9;
+      slide.querySelectorAll('.pp .tx math mi, .pp .tx math mn').forEach(function (t) {
+        var tb = t.getBoundingClientRect(); if (!tb.width) return;
+        var m = t.closest('math');   // skip sub/superscripts: they are set smaller than the equation itself
+        if (parseFloat(getComputedStyle(t).fontSize) < 0.9 * parseFloat(getComputedStyle(m).fontSize)) return;
+        var d = Math.hypot(tb.left + tb.width / 2 - hx, (tb.top + tb.height / 2 - hy) * 0.5) * (t.tagName.toLowerCase() === 'mi' ? 1 : 1.6);
+        if (d < bd) { bd = d; best = tb; }
+      });
+      if (best && bd < hb.width * 1.5) {
+        h.style.left = (parseFloat(h.style.left) + (best.left + best.width / 2 - hx) / sc) + 'px';
+        h.style.top = (parseFloat(h.style.top) + (best.top + best.height / 2 - hy) / sc) + 'px';
       }
     });
     slide.dataset.fitted = 1;
@@ -161,6 +182,8 @@ css = r"""
 .pp .cropbox { overflow: hidden; }
 .pp .cropbox > img, .pp .cropbox > video { object-fit: fill; }
 .pp .pv video { cursor: pointer; }
+.pp svg.cn { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; pointer-events: none; }
+.pp .hl { position: absolute; pointer-events: none; }
 .pp .tx { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; overflow: visible;
           white-space: pre-wrap; word-wrap: break-word; }
 .reveal .pp .tx p { margin: 0; padding: 0; white-space: inherit; }

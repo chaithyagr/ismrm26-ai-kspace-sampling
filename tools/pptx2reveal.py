@@ -256,6 +256,7 @@ def main(src, outdir):
         if ovr is not None: clrmap = dict(ovr.attrib)
         theme_part = [r.target_part for r in master.part.rels.values() if r.reltype.endswith('/theme')][0]
         theme = Theme(etree.fromstring(theme_part.blob), clrmap)
+        theme_line_w = [int(l.get('w', 9525)) for l in X(etree.fromstring(theme_part.blob), './/a:lnStyleLst/a:ln')]
         txstyles = X1(mas_tree, './p:txStyles')
         styles = {k: lst_levels(X1(txstyles, './p:%s' % k)) for k in ('titleStyle', 'bodyStyle', 'otherStyle')}
         rels = slide.part.rels
@@ -390,6 +391,10 @@ def main(src, outdir):
                 elems.append(dict(base, kind='img', src=name, crop=None if name.endswith(('.gif', '.svg')) is False else src,
                                   geom=geom, outline=outline, opacity=opac))
                 return
+            if tag == 'cxnSp' and not force_graphic:
+                h_ = connector_html(el, T)
+                if h_ is not None:
+                    elems.append(dict(base, kind='conn', html=h_)); return
             if tag == 'sp' and not force_graphic and not X(el, './p:spPr/a:blipFill'):
                 txt = ''.join(X(el, './p:txBody//a:t/text()|./p:txBody//m:t/text()'))
                 if txt.strip():
@@ -398,7 +403,62 @@ def main(src, outdir):
                         elems.append(dict(base, kind='graphic', strip_text=True))
                     elems.append(dict(base, kind='text', html=html, paras=para_count(el)))
                     return
+            if tag == 'sp' and not force_graphic:
+                css = simple_shape(el, box)
+                if css: base['simple'] = css
             elems.append(dict(base, kind='graphic'))
+
+        def line_style(el):
+            spPr = X1(el, './p:spPr'); ln = X1(spPr, './a:ln') if spPr is not None else None
+            lnref = X1(el, './p:style/a:lnRef')
+            if ln is not None and X1(ln, './a:noFill') is not None: return None
+            color = None
+            if ln is not None and X1(ln, './a:solidFill/*') is not None: color = theme.color(X1(ln, './a:solidFill/*'))
+            elif lnref is not None and len(lnref) and lnref.get('idx') != '0': color = theme.color(lnref[0])
+            if color is None: return None
+            w = int(ln.get('w')) if ln is not None and ln.get('w') else None
+            if w is None:
+                idx = int(lnref.get('idx', 1)) if lnref is not None else 1
+                w = theme_line_w[min(max(idx, 1), len(theme_line_w)) - 1] if theme_line_w else 9525
+            dash = X1(ln, './a:prstDash/@val') if ln is not None else None
+            return dict(color=css_color(color), w=max(w / EMU_PER_PX, 0.5), dash=dash,
+                        head=X1(ln, './a:headEnd') if ln is not None else None, tail=X1(ln, './a:tailEnd') if ln is not None else None)
+
+        def connector_html(el, T):
+            xf = xfrm_of(el)
+            prst = X1(el, './p:spPr/a:prstGeom/@prst')
+            if xf is None or prst is None: return None
+            adj = {g.get('name'): int(g.get('fmla').split()[-1]) for g in X(el, './p:spPr/a:prstGeom/a:avLst/a:gd') if g.get('fmla', '').startswith('val ')}
+            pts = conn_points(prst, xf['cx'], xf['cy'], adj)
+            if pts is None: return None
+            st = line_style(el)
+            if st is None: return ''
+            pts = place(pts, xf, T)
+            marks = ''
+            for endel, i0, i1 in ((st['tail'], -1, -2), (st['head'], 0, 1)):
+                if endel is not None and endel.get('type', 'none') != 'none':
+                    m_, newpt = end_marker(pts[i0], pts[i1], endel.get('type'), st['w'], endel.get('w', 'med'), endel.get('len', 'med'), st['color'])
+                    marks += m_; pts[i0] = newpt
+            da = ''
+            if st['dash'] in DASH: da = ' stroke-dasharray="%s"' % ','.join('%.2f' % (v * st['w']) for v in DASH[st['dash']])
+            d = 'M' + ' L'.join('%.2f %.2f' % p for p in pts)
+            return '<svg class="cn" viewBox="0 0 1280 720"><path d="%s" fill="none" stroke="%s" stroke-width="%.2f"%s stroke-linejoin="miter"/>%s</svg>' % (
+                d, st['color'], st['w'], da, marks)
+
+        def simple_shape(el, box):
+            """ellipse/rect highlight without text -> html, else None"""
+            geom = X1(el, './p:spPr/a:prstGeom/@prst')
+            if geom not in ('ellipse', 'rect', 'roundRect') or box['rot']: return None
+            if X(el, './p:spPr/a:effectLst/*') or X(el, './p:spPr/a:gradFill|./p:spPr/a:pattFill|./p:spPr/a:blipFill'): return None
+            sf = X1(el, './p:spPr/a:solidFill/*')
+            if sf is None: return None
+            fill = css_color(theme.color(sf))
+            st = line_style(el)
+            css = 'background:%s;' % fill
+            if st: css += 'box-shadow:inset 0 0 0 %.2fpx %s;' % (st['w'], st['color'])
+            if geom == 'ellipse': css += 'border-radius:50%;'
+            elif geom == 'roundRect': css += 'border-radius:16%;'
+            return css
 
         def srcRect(el):
             s = X1(el, './p:blipFill/a:srcRect')
@@ -604,6 +664,17 @@ def main(src, outdir):
 
         walk(X1(sld, './p:cSld/p:spTree'), (0, 0, 1, 1), None, False)
 
+        mboxes = [e['box'] for e in elems if e['kind'] == 'text' and any('<math' in p for p in e['html']['paras'])]
+        def overlap(a, b):
+            ix = max(0, min(a['x'] + a['w'], b['x'] + b['w']) - max(a['x'], b['x']))
+            iy = max(0, min(a['y'] + a['h'], b['y'] + b['h']) - max(a['y'], b['y']))
+            return ix * iy / max(a['w'] * a['h'], 1e-6)
+        for e in elems:
+            if e['kind'] == 'graphic' and e.get('simple') and any(overlap(e['box'], mb) > 0.5 for mb in mboxes):
+                e['kind'] = 'hl'
+                # see-through highlighter marks smaller than the equation follow the symbol they mark
+                small = any(overlap(e['box'], mb) > 0.5 and e['box']['w'] * e['box']['h'] < 0.2 * mb['w'] * mb['h'] for mb in mboxes)
+                e['snap'] = small and 'rgba(' in e['simple']
         # paragraph-level animation for text elements
         for e in elems:
             if e['kind'] == 'text':
@@ -677,6 +748,56 @@ def cust_path(cg, W, Hh):
                     cur = (cx + wr * math.cos(a), cy + hr * math.sin(a)); out.append('L %.2f %.2f' % cur)
             elif n == 'close': out.append('Z')
     return ' '.join(out) if out else None
+
+import math as _math
+DASH = {'dash': (4, 3), 'sysDash': (3, 1), 'dot': (1, 3), 'sysDot': (1, 1), 'lgDash': (8, 3),
+        'dashDot': (4, 3, 1, 3), 'lgDashDot': (8, 3, 1, 3), 'lgDashDotDot': (8, 3, 1, 3, 1, 3),
+        'sysDashDot': (3, 1, 1, 1), 'sysDashDotDot': (3, 1, 1, 1, 1, 1)}
+END_SZ = {'sm': 2, 'med': 3, 'lg': 5}
+
+def conn_points(prst, w, h, adj):
+    a = lambda k, d=50000: adj.get(k, d) / 100000
+    if prst in ('line', 'straightConnector1'): return [(0, 0), (w, h)]
+    if prst == 'bentConnector2': return [(0, 0), (w, 0), (w, h)]
+    if prst == 'bentConnector3': x1 = w * a('adj1'); return [(0, 0), (x1, 0), (x1, h), (w, h)]
+    if prst == 'bentConnector4':
+        x1, y2 = w * a('adj1'), h * a('adj2'); return [(0, 0), (x1, 0), (x1, y2), (w, y2), (w, h)]
+    if prst == 'bentConnector5':
+        x1, y2, x3 = w * a('adj1'), h * a('adj2'), w * a('adj3')
+        return [(0, 0), (x1, 0), (x1, y2), (x3, y2), (x3, h), (w, h)]
+    return None
+
+def place(pts, xf, T):
+    """local connector points -> slide px: flip inside the box, rotate about its centre, then group transform"""
+    w, h = xf['cx'], xf['cy']; th = _math.radians(xf['rot']); c, s_ = _math.cos(th), _math.sin(th)
+    cx, cy = xf['x'] + w / 2, xf['y'] + h / 2
+    out = []
+    for x, y in pts:
+        dx, dy = x - w / 2, y - h / 2
+        if xf['flipH']: dx = -dx
+        if xf['flipV']: dy = -dy
+        X_, Y_ = cx + dx * c - dy * s_, cy + dx * s_ + dy * c
+        out.append(((T[0] + T[2] * X_) / EMU_PER_PX, (T[1] + T[3] * Y_) / EMU_PER_PX))
+    return out
+
+def end_marker(tip, prev, kind, lw, wsz, lsz, color):
+    dx, dy = tip[0] - prev[0], tip[1] - prev[1]; L = _math.hypot(dx, dy) or 1
+    ux, uy = dx / L, dy / L; ln_ = lw * END_SZ.get(lsz, 3); hw = lw * END_SZ.get(wsz, 3) / 2
+    bx, by = tip[0] - ux * ln_, tip[1] - uy * ln_
+    if kind in ('triangle', 'stealth'):
+        mx, my = (tip[0] - ux * ln_ * 0.6, tip[1] - uy * ln_ * 0.6) if kind == 'stealth' else (bx, by)
+        pts = [tip, (bx - uy * hw, by + ux * hw), (mx, my), (bx + uy * hw, by - ux * hw)]
+        return ('<path d="M%s Z" fill="%s"/>' % (' L'.join('%.2f %.2f' % p for p in pts), color), (bx, by) if kind == 'triangle' else (mx, my))
+    if kind == 'arrow':
+        return ('<path d="M%.2f %.2f L%.2f %.2f L%.2f %.2f" fill="none" stroke="%s" stroke-width="%.2f" stroke-linejoin="miter"/>' % (
+            bx - uy * hw, by + ux * hw, tip[0], tip[1], bx + uy * hw, by - ux * hw, color, lw), tip)
+    if kind == 'oval':
+        return ('<ellipse cx="%.2f" cy="%.2f" rx="%.2f" ry="%.2f" fill="%s"/>' % (tip[0], tip[1], hw, hw, color), tip)
+    if kind == 'diamond':
+        pts = [(tip[0] + ux * ln_ / 2, tip[1] + uy * ln_ / 2), (tip[0] - uy * hw, tip[1] + ux * hw),
+               (tip[0] - ux * ln_ / 2, tip[1] - uy * ln_ / 2), (tip[0] + uy * hw, tip[1] - ux * hw)]
+        return ('<path d="M%s Z" fill="%s"/>' % (' L'.join('%.2f %.2f' % p for p in pts), color), tip)
+    return ('', tip)
 
 def esc(t):
     return (t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')

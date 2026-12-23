@@ -18,6 +18,8 @@
 .pp .cropbox { overflow: hidden; }
 .pp .cropbox > img, .pp .cropbox > video { object-fit: fill; }
 .pp .pv video { cursor: pointer; }
+.pp svg.cn { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; pointer-events: none; }
+.pp .hl { position: absolute; pointer-events: none; }
 .pp .tx { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; overflow: visible;
           white-space: pre-wrap; word-wrap: break-word; }
 .reveal .pp .tx p { margin: 0; padding: 0; white-space: inherit; }
