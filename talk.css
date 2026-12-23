@@ -1,4 +1,5 @@
 
+@font-face { font-family: 'STIX Two Math'; src: url(assets/fonts/STIXTwoMath-Regular.woff2) format('woff2'); }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Regular.ttf); font-weight: 400; font-style: normal; }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Bold.ttf); font-weight: 700; font-style: normal; }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Italic.ttf); font-weight: 400; font-style: italic; }
@@ -22,4 +23,5 @@
 .reveal .pp .tx p { margin: 0; padding: 0; white-space: inherit; }
 .pp .tx .bu { display: inline-block; text-indent: 0; }
 .pp .tx a { color: inherit; text-decoration: none; }
+.pp .tx math { font-family: 'Cambria Math', 'STIX Two Math', math; text-indent: 0; }
 .reveal .slide-number { font-size: 12px; background: transparent; color: #888; }

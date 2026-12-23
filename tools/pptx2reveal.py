@@ -15,6 +15,8 @@ import sys, os, re, copy, json, hashlib, colorsys, subprocess, shutil, io
 from lxml import etree
 from pptx import Presentation
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from omml import Conv
 
 NS = dict(
     p='http://schemas.openxmlformats.org/presentationml/2006/main',
@@ -32,6 +34,7 @@ def X1(el, path):
 
 EMU_PER_PX = None   # set from slide width (1280 px canvas)
 PT_PX = 1280 / 960  # 13.333in slide = 960pt -> 1280px
+MATH_SCALE = 0.9  # measured: STIX Two Math in display style is ~10% wider than PowerPoint's Cambria Math
 
 # ---------------------------------------------------------------- colours
 PRST = dict(black='000000', white='FFFFFF', red='FF0000', green='008000', blue='0000FF',
@@ -276,7 +279,7 @@ def main(src, outdir):
                     if node is None: continue
                     nid = X1(node, './*/p:cNvPr/@id') or X1(node, './/p:cNvPr/@id')
                     tid = top_id or nid
-                    add_leaf(node, T, tid, True, wrapper=ch)
+                    add_leaf(node, T, tid, force_graphic, wrapper=ch)
                     continue
                 if tag not in ('sp', 'pic', 'grpSp', 'cxnSp', 'graphicFrame', 'contentPart'): continue
                 nid = X1(ch, './*/p:cNvPr/@id')
@@ -387,8 +390,8 @@ def main(src, outdir):
                 elems.append(dict(base, kind='img', src=name, crop=None if name.endswith(('.gif', '.svg')) is False else src,
                                   geom=geom, outline=outline, opacity=opac))
                 return
-            if tag == 'sp' and not force_graphic and not math and not X(el, './p:spPr/a:blipFill'):
-                txt = ''.join(X(el, './p:txBody//a:t/text()'))
+            if tag == 'sp' and not force_graphic and not X(el, './p:spPr/a:blipFill'):
+                txt = ''.join(X(el, './p:txBody//a:t/text()|./p:txBody//m:t/text()'))
                 if txt.strip():
                     html = render_text(el, info, box)
                     if has_visible_fill(el):
@@ -477,7 +480,17 @@ def main(src, outdir):
                     elif n == 'br':
                         runs.append('<br>')
                     elif n == 'AlternateContent':
-                        pass   # math handled as graphic
+                        am = X1(r, './mc:Choice/a14:m')
+                        if am is None: continue
+                        msz = X1(am, './/a:rPr/@sz')
+                        rp = merge_rpr(prpr, None)
+                        sz = int(msz) / 100 if msz else int(rp.get('sz', 1800)) / 100
+                        maxsz = max(maxsz or 0, sz)
+                        basec = css_color(base_rpr_color)
+                        conv = Conv(lambda rpr_: css_color(theme.color(X1(rpr_, './a:solidFill/*'))) if X1(rpr_, './a:solidFill/*') is not None else None)
+                        for om in am:
+                            for mm in conv.math(om, 'font-size:%.2fpx;color:%s' % (sz * fscale * PT_PX * MATH_SCALE, basec)):
+                                runs.append(mm)
                 endp = merge_rpr(prpr, X1(p_, './a:endParaRPr'))
                 if maxsz is None: maxsz = int(endp.get('sz', prpr.get('sz', 1800))) / 100
                 fs = maxsz * fscale * PT_PX
@@ -501,6 +514,10 @@ def main(src, outdir):
                 marL = int(d.get('marL', 0)) / EMU_PER_PX
                 indent = int(d.get('indent', 0)) / EMU_PER_PX
                 algn = {'l': 'left', 'ctr': 'center', 'r': 'right', 'just': 'justify', 'dist': 'justify'}.get(d.get('algn', 'l'), 'left')
+                omp = X1(p_, './/m:oMathPara')
+                if omp is not None:   # display equations are aligned by their own setting (default: centred)
+                    jc = X1(omp, './m:oMathParaPr/m:jc/@m:val') or 'centerGroup'
+                    algn = {'left': 'left', 'right': 'right'}.get(jc, 'center')
                 # bullet
                 bu = d.get('bu'); bullet = ''
                 text_present = any(r != '<br>' and re.sub('<[^>]+>', '', r).strip() for r in runs)
@@ -546,7 +563,8 @@ def main(src, outdir):
             if ncols > 1: st += 'column-count:%d;display:block;' % ncols
             if vert in ('vert270', 'wordArtVertRtl'): st += 'writing-mode:vertical-rl;transform:rotate(180deg);'
             elif vert in ('vert', 'eaVert'): st += 'writing-mode:vertical-rl;'
-            return dict(style=st, paras=paras_html, nowrap=not wrap, anchor=anchor)
+            return dict(style=st, paras=paras_html, nowrap=not wrap, anchor=anchor,
+                        autofit=etree.QName(autofit).localname if autofit is not None else None)
 
         def run_html(t, rp, fscale, base_clr):
             if not t: return ''
@@ -779,6 +797,7 @@ def set_transparent_bg(sld):
 
 def strip_text(el):
     for t in el.iter(A + 't'): t.text = ''
+    for t in el.iter('{%s}t' % NS['m']): t.text = ''
     for m in X(el, './/mc:AlternateContent'):
         if X(m, './/a14:m'): m.getparent().remove(m)
 
@@ -814,7 +833,11 @@ def render_layers(src, prs0, layer_jobs, bg_jobs, outdir):
     print('LibreOffice: %d pages' % len(pages), flush=True)
     subprocess.run(['soffice', '--headless', '--convert-to', 'pdf', '--outdir', tmp, tmp + '/layers.pptx'],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=1800)
-    pdf = tmp + '/layers.pdf'
+    json.dump(pages, open(tmp + '/pages.json', 'w'))
+    extract_pages(tmp + '/layers.pdf', pages, outdir)
+
+def extract_pages(pdf, pages, outdir):
+    tmp = outdir + '/_lo'
     for i, (kind, name) in enumerate(pages, 1):
         if kind == 'layer':
             subprocess.run(['pdftocairo', '-svg', '-f', str(i), '-l', str(i), pdf, '%s/assets/layers/%s.svg' % (outdir, name)], check=True)
@@ -834,5 +857,9 @@ def clean_svgs(outdir):
 
 if __name__ == '__main__':
     if sys.argv[1] == '--clean': clean_svgs(sys.argv[2])
+    elif sys.argv[1] == '--from-pdf':
+        # re-extract the layers from a PDF of OUT/_lo/layers.pptx made elsewhere (e.g. a newer LibreOffice)
+        outdir, pdf = sys.argv[2], sys.argv[3]
+        extract_pages(pdf, json.load(open(outdir + '/_lo/pages.json')), outdir); clean_svgs(outdir)
     else:
         main(sys.argv[1], sys.argv[2]); clean_svgs(sys.argv[2])

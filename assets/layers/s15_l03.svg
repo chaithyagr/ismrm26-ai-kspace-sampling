@@ -13,7 +13,7 @@
 <feComposite in="source" in2="destination" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" color-interpolation-filters="sRGB"/>
 </filter>
 <clipPath id="clip-0">
-<path clip-rule="nonzero" d="M 0 0.28125 L 958.992188 0.28125 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.28125 "/>
+<path clip-rule="nonzero" d="M 0 0.277344 L 958.992188 0.277344 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.277344 "/>
 </clipPath>
 <mask id="mask-0">
 <g filter="url(#filter-remove-color)">

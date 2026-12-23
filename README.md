@@ -9,9 +9,10 @@ reveals the next items in place, as in the talk. Speaker notes are not published
 - `talk.qmd`, `talk.css` — the slides (Quarto reveal.js, 1280×720).
 - `assets/img/` — pictures from the deck; `assets/media/` — videos;
   `assets/layers/` — vector drawings (shapes, arrows, equations), one SVG per animation step;
-  `assets/bg/` — slide backgrounds (CEA template); `assets/fonts/` — Carlito (metric-compatible with Calibri).
+  `assets/bg/` — slide backgrounds (CEA template); `assets/fonts/` — Carlito (metric-compatible with Calibri)
+  and STIX Two Math (OFL). Equations are real MathML converted from the PowerPoint's own math (`tools/omml.py`).
 - `tools/pptx2reveal.py` + `tools/gen_qmd.py` — regenerate everything from the PowerPoint
-  (needs LibreOffice and poppler):
+  (needs LibreOffice ≥ 26 — older versions misdraw rotated connectors — and poppler):
   `python3 tools/pptx2reveal.py downloads/*.pptx out && python3 tools/gen_qmd.py out` (add `--notes` to include speaker notes)
 - `site/index.html` — landing page.
 

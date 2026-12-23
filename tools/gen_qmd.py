@@ -67,9 +67,37 @@ def elem_html(e):
                 if ex: p = '<div class="fragment fade-out" data-fragment-index="%d">%s</div>' % (ex, p)
                 if a: p = '<div class="fragment" data-fragment-index="%d">%s</div>' % (a, p)
             paras.append(p)
-        h = '<div class="tx" style="%s">%s</div>' % (box_style(e['box'], t['style']), ''.join(paras))
+        fit = ' data-fit="1"' if t.get('autofit') == 'spAutoFit' and '<math' in ''.join(paras) else ''
+        h = '<div class="tx"%s style="%s">%s</div>' % (fit, box_style(e['box'], t['style']), ''.join(paras))
         return frag(h, e['timing'])
     return ''
+
+# Equations use a different font than PowerPoint, so a box whose content is now wider than the
+# original box gets its equations scaled down to fit (only boxes that contain math).
+FIT_JS = r'''
+(function () {
+  function fit(slide) {
+    if (!slide || slide.dataset.fitted || window.NOFIT) return;
+    slide.querySelectorAll('.pp .tx[data-fit]').forEach(function (tx) {
+      var maths = tx.querySelectorAll('math'); if (!maths.length) return;
+      var b = tx.getBoundingClientRect(), cs = getComputedStyle(tx);
+      var scale = b.width / tx.offsetWidth;
+      var w = b.width - (parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * scale, sw = 0;
+      tx.querySelectorAll('p').forEach(function (p) {
+        var rg = document.createRange(); rg.selectNodeContents(p); sw = Math.max(sw, rg.getBoundingClientRect().width);
+      });
+      if (w > 0 && sw > w * 1.02) {
+        var r = w / sw;
+        maths.forEach(function (m) { m.style.fontSize = (parseFloat(getComputedStyle(m).fontSize) * r) + 'px'; });
+      }
+    });
+    slide.dataset.fitted = 1;
+  }
+  function go(e) { fit(e && e.currentSlide ? e.currentSlide : Reveal.getCurrentSlide()); }
+  function init() { document.fonts.ready.then(function () { go(); Reveal.on('slidechanged', go); }); }
+  if (window.Reveal && Reveal.isReady && Reveal.isReady()) init(); else window.addEventListener('load', function () { Reveal.on('ready', init); if (Reveal.isReady()) init(); });
+})();
+'''
 
 L = ['---',
      'pagetitle: "AI-Driven k-space Sampling · ISMRM 2026"',
@@ -110,9 +138,11 @@ for s in slides:
         L.append(html.escape(s['notes']))
         L.append(':::')
         L.append('')
+L += ['```{=html}', '<script>', FIT_JS, '</script>', '```', '']
 open(OUT + '/talk.qmd', 'w').write('\n'.join(L))
 
 css = r"""
+@font-face { font-family: 'STIX Two Math'; src: url(assets/fonts/STIXTwoMath-Regular.woff2) format('woff2'); }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Regular.ttf); font-weight: 400; font-style: normal; }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Bold.ttf); font-weight: 700; font-style: normal; }
 @font-face { font-family: Carlito; src: url(assets/fonts/Carlito-Italic.ttf); font-weight: 400; font-style: italic; }
@@ -136,10 +166,12 @@ css = r"""
 .reveal .pp .tx p { margin: 0; padding: 0; white-space: inherit; }
 .pp .tx .bu { display: inline-block; text-indent: 0; }
 .pp .tx a { color: inherit; text-decoration: none; }
+.pp .tx math { font-family: 'Cambria Math', 'STIX Two Math', math; text-indent: 0; }
 .reveal .slide-number { font-size: 12px; background: transparent; color: #888; }
 """
 open(OUT + '/talk.css', 'w').write(css)
 os.makedirs(OUT + '/assets/fonts', exist_ok=True)
 for f in ('Regular', 'Bold', 'Italic', 'BoldItalic'):
     shutil.copy('/usr/share/fonts/truetype/crosextra/Carlito-%s.ttf' % f, OUT + '/assets/fonts/')
+shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'STIXTwoMath-Regular.woff2'), OUT + '/assets/fonts/')
 print('wrote', OUT + '/talk.qmd', len(slides), 'slides')

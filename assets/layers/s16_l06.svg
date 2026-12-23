@@ -2,11 +2,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960.009449" height="540" viewBox="0 0 960.009449 540">
 <defs>
 <clipPath id="clip-0">
-<path clip-rule="nonzero" d="M 0 0.28125 L 958.992188 0.28125 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.28125 "/>
+<path clip-rule="nonzero" d="M 0 0.277344 L 958.992188 0.277344 L 958.992188 539.695312 L 0 539.695312 Z M 0 0.277344 "/>
 </clipPath>
 </defs>
 <g clip-path="url(#clip-0)">
 </g>
-<path fill-rule="evenodd" fill="rgb(100%, 100%, 100%)" fill-opacity="1" stroke-width="2.29602" stroke-linecap="butt" stroke-linejoin="round" stroke="rgb(20.391846%, 39.607239%, 64.312744%)" stroke-opacity="1" stroke-miterlimit="10" d="M 449.064436 353.394553 L 28.744472 353.394553 L 28.744472 495.157863 L 449.064436 495.157863 L 449.064436 471.516307 L 468.678403 432.820171 L 449.064436 436.081345 Z M 449.064436 353.394553 " transform="matrix(0.998969, 0, 0, -0.998969, 0, 539.721697)"/>
+<path fill-rule="evenodd" fill="rgb(100%, 100%, 100%)" fill-opacity="1" stroke-width="2.29603" stroke-linecap="butt" stroke-linejoin="round" stroke="rgb(20.391846%, 39.607239%, 64.312744%)" stroke-opacity="1" stroke-miterlimit="10" d="M 449.064436 353.394553 L 28.744472 353.394553 L 28.744472 495.157863 L 449.064436 495.157863 L 449.064436 471.516307 L 468.678403 432.820171 L 449.064436 436.081345 Z M 449.064436 353.394553 " transform="matrix(0.998969, 0, 0, -0.998969, 0, 539.721697)"/>
 <path fill-rule="evenodd" fill="rgb(0.392151%, 0.392151%, 0.392151%)" fill-opacity="1" d="M 149.570312 168.085938 L 52.839844 168.085938 L 52.839844 49.296875 L 246.304688 49.296875 L 246.304688 168.085938 Z M 149.570312 168.085938 "/>
 </svg>
